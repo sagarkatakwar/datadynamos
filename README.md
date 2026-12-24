@@ -6,6 +6,10 @@ The answer is nearly three days. For the same hour tomorrow it is off by 1.71 °
 
 **[Open the results page](https://sagarkatakwar.github.io/london-weather-prediction/)** to pick any day in 2023 or 2024 and compare the forecast with what happened.
 
+![Pipeline: temperature, pressure, wind, humidity and cloud, and the date become 22 columns. 40 gradient boosting models predict the difference from the usual temperature, which is added back to give the forecast.](docs/pipeline.svg)
+
+*Figure 1. How a forecast is made. The models only learn how far the temperature will be from usual for that date and hour, and the usual value is added back at the end. The small plots are one week of real data and one test forecast with typical error.*
+
 ![Average error by hours ahead for the model and three simple rules. The model is lowest, and the lines nearly meet after three days.](results/error-by-hours-ahead.png)
 
 ## Results
