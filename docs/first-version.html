@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>London weather: the first version</title>
+<meta name="description" content="Can wind, pressure and humidity tell you the temperature in London? Results from a year of data, with a model you can try.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="muted"><a href="index.html">London temperature forecast</a> / the first version</p>
+    <h1>Can wind, pressure and humidity tell you the temperature?</h1>
+    <p class="lead">Not reliably. The best model is off by about 4 °C, and on weeks it hasn't seen it is only slightly better than guessing the average.</p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="diagram-dark.svg">
+      <img src="diagram-light.svg" alt="Wind, humidity and pressure readings go into a random forest, which estimates the temperature.">
+    </picture>
+    <p>The data is one reading every 6 hours in London for all of 2021, 1,460 in total. Each model gets the wind, pressure, humidity and time of day, and estimates the temperature at that same moment. Most also get the day of the month, but none are told which month it is. This isn't a forecast.</p>
+  </header>
+
+  <section aria-labelledby="h-models">
+    <h2 id="h-models">How the models compare</h2>
+    <p>Tested on a random 20% of the readings. Shorter bars are better.</p>
+    <table class="bars" id="models">
+      <thead><tr><th scope="col">Model</th><th scope="col">Average error, °C</th><th scope="col" class="num">R²</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted">R² is 1 for a perfect model and about 0 for one that always guesses the average.</p>
+  </section>
+
+  <section aria-labelledby="h-year">
+    <h2 id="h-year">Does it work on weeks it hasn't seen?</h2>
+    <p>The random test is too easy, because readings from the same day end up in both training and test. Hiding whole blocks of about 73 days is a fairer check. Here the random forest is trained five times, so every reading gets an estimate from a model that never saw it.</p>
+    <fieldset class="choice" id="test">
+      <legend>Readings hidden from the model</legend>
+      <label><input type="radio" name="test" value="random"><span>Random readings</span></label>
+      <label><input type="radio" name="test" value="blocks" checked><span>Whole blocks of time</span></label>
+    </fieldset>
+    <dl class="stats">
+      <div><dt>Random forest</dt><dd id="s-model"></dd></div>
+      <div><dt>Always guess the average</dt><dd id="s-average"></dd></div>
+    </dl>
+    <figure>
+      <figcaption>Daily average temperature in London, 2021, °C</figcaption>
+      <p class="legend"><span class="k actual">Actual</span><span class="k estimate">Random forest estimate</span></p>
+      <div class="plot" id="year" tabindex="0" role="application" aria-label="Line chart of actual and estimated temperature by day. Use the left and right arrow keys to read each day."></div>
+      <div class="tip" id="tip" role="status" hidden></div>
+    </figure>
+    <details>
+      <summary>Show the daily numbers</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Daily numbers">
+        <table id="daily"><thead><tr><th scope="col">Day</th><th scope="col" class="num">Actual</th><th scope="col" class="num">Random test</th><th scope="col" class="num">Block test</th></tr></thead><tbody></tbody></table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-try">
+    <h2 id="h-try">Try it</h2>
+    <p>This runs the KNN model in your browser. It finds the five most similar readings from 2021 and averages their temperatures. Similar weather can happen in January and July, which is why it struggles.</p>
+    <div class="try">
+      <form id="form">
+        <label for="wind">Wind <output id="o-wind"></output></label>
+        <input type="range" id="wind" min="0.5" max="28" step="0.5" value="8">
+        <label for="baro">Pressure <output id="o-baro"></output></label>
+        <input type="range" id="baro" min="28.7" max="30.75" step="0.05" value="30">
+        <label for="hum">Humidity <output id="o-hum"></output></label>
+        <input type="range" id="hum" min="27" max="100" step="1" value="80">
+        <label for="hour">Time of day</label>
+        <select id="hour">
+          <option value="0">Midnight to 6 am</option><option value="6">6 am to noon</option>
+          <option value="12" selected>Noon to 6 pm</option><option value="18">6 pm to midnight</option>
+        </select>
+      </form>
+      <div class="result">
+        <p>Estimated temperature</p>
+        <p class="big" id="estimate" aria-live="polite"></p>
+        <table id="near"><caption>The five most similar readings</caption><thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col" class="num">Actual, °C</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-mistake">
+    <h2 id="h-mistake">The mistake in the first version</h2>
+    <p>The hackathon version scored an R² of about 1.0. That was wrong. The temperature was left in the inputs while also being the thing to predict, so the models copied the answer. With it removed, the best score is 0.40.</p>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">What I would do next</h2>
+    <ul>
+      <li>Add the time of year as an input. The models can't currently tell January from July.</li>
+      <li>Use earlier readings as inputs, which would make it a real forecast.</li>
+      <li>Test on a second year that the models have never seen.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/sagarkatakwar/london-weather-prediction">Code and data</a> <a href="https://github.com/sagarkatakwar/london-weather-prediction/blob/main/notebooks/03-predict-temperature.ipynb">Modelling notebook</a> <a href="https://github.com/sagarkatakwar">Sagar Katakwar on GitHub</a></p>
+    <p class="muted">A team project from a data hackathon in January 2025. Weather data from <a href="https://www.timeanddate.com/weather/uk/london/historic">timeanddate.com</a>, and it belongs to them.</p>
+  </footer>
+</main>
+<script src="results.js"></script>
+<script src="first-version.js"></script>
+</body>
+</html>
