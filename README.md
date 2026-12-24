@@ -4,6 +4,11 @@ Three notebooks from a data hackathon in January 2025 (Envision, team Data Dynam
 
 The short version of the result: **it doesn't work well, and the first version of this repo said it did.**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-dark.svg">
+  <img src="docs/diagram-light.svg" width="100%" alt="Wind, humidity and pressure readings go into a Random Forest, which estimates the temperature.">
+</picture>
+
 ## The mistake
 
 The original notebook had `temp` in the input features while also predicting `temp`. The models copied the answer and scored an R² of about 1.0. `reports/round3_models.pdf` is the original hackathon report and still describes those scores as high accuracy. Please ignore that part.
