@@ -59,4 +59,4 @@ Open the notebooks from the `notebooks/` folder, because the file paths are rela
 
 ## Credits
 
-Team Data Dynamos. TODO: ask Sagar for teammates' names and who did what. TODO: ask Sagar whether the scraper was based on a tutorial.
+This was a team project by Data Dynamos, not my work alone.
