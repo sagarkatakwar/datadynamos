@@ -1,0 +1,6 @@
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+data/html/
+data/weather_london_raw_new.csv
+.DS_Store
