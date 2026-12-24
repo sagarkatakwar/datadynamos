@@ -1,7 +1,7 @@
 """Write docs/results.js, the numbers behind the results page.
 
-Uses the same data, split and model settings as notebooks/03_predict_temperature.ipynb.
-Run from the repo root:  python scripts/export_page_data.py
+Uses the same data, split and model settings as notebooks/03-predict-temperature.ipynb.
+Run from the repo root:  python src/export_page_data.py
 """
 import json
 from pathlib import Path
@@ -69,7 +69,7 @@ knn = {
 
 out = {"models": models, "tests": tests, "daily": daily, "knn": knn}
 (ROOT / "docs" / "results.js").write_text(
-    "// Made by scripts/export_page_data.py. Do not edit by hand.\nconst RESULTS = "
+    "// Made by src/export_page_data.py. Do not edit by hand.\nconst RESULTS = "
     + json.dumps(out, separators=(",", ":")) + ";\n", encoding="utf-8", newline="\n")
 print(json.dumps({"models": models, "tests": tests}, indent=1))
 print("ranges", df[KNN_FEATURES].describe().loc[["min", "max", "mean"]].round(2).to_dict())

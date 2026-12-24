@@ -6,6 +6,6 @@ seaborn==0.13.2
 ipykernel==7.3.0
 jupyterlab
 
-# Only for 01_scrape_weather.ipynb, which was not re-run with these versions
+# Only for 01-scrape-weather.ipynb, which was not re-run with these versions
 requests==2.34.2
 beautifulsoup4==4.15.0
