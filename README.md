@@ -4,6 +4,8 @@ Three notebooks from a data hackathon in January 2025 (Envision, team Data Dynam
 
 The short version of the result: **it doesn't work well, and the first version of this repo said it did.**
 
+**[See the results page](https://sagarkatakwar.github.io/datadynamos/)**, where you can also try one of the models.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-dark.svg">
   <img src="docs/diagram-light.svg" width="100%" alt="Wind, humidity and pressure readings go into a Random Forest, which estimates the temperature.">
@@ -23,7 +25,7 @@ With `temp` removed from the inputs, on a random 20% test split:
 | KNN (k=5) | 4.36 | 0.24 |
 | Random Forest | 3.83 | 0.40 |
 
-Even 0.40 is generous. A random split puts readings from the same day in both training and test. When I hold out whole blocks of the year instead, the Random Forest drops to an R² of **-0.21**, which is worse than guessing the average.
+Even 0.40 is generous. A random split puts readings from the same day in both training and test. When I hold out whole blocks of the year instead, the Random Forest is off by 5.93 °C on average (R² **-0.21**). Always guessing the average, tested the same way, is off by 6.22 °C. So on weeks it hasn't seen, the model barely helps.
 
 ![Scatter plot of actual against predicted temperature for the Random Forest. The points are spread widely around the perfect-prediction line.](docs/rf_actual_vs_predicted.png)
 
@@ -38,6 +40,8 @@ Even 0.40 is generous. A random split puts readings from the same day in both tr
 | `baro` | inHg |
 | `hum` | % |
 | `hour` | start of the 6-hour block: 0, 6, 12 or 18 |
+
+Three pressure readings are clearly wrong in the source (about 26.7 inHg on 12 August, 2 November and 3 December). I left them in.
 
 ## Notebooks
 
@@ -55,6 +59,8 @@ jupyter lab
 ```
 
 Open the notebooks from the `notebooks/` folder, because the file paths are relative to it.
+
+The results page is in `docs/`. `python scripts/export_page_data.py` rebuilds its numbers.
 
 ## What I would do next
 
