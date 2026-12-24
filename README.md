@@ -1,53 +1,49 @@
-# London weather: scraping, cleaning and temperature models
+# London temperature forecast
 
-Three notebooks from a team project at the Envision data hackathon in January 2025. They collect a year of London weather, clean it, and try to estimate temperature from wind, pressure and humidity.
+A small model that predicts London's temperature from 3 hours to 5 days ahead, using only what one weather station could measure. I wanted to know how far ahead that is still useful.
 
-The short version of the result: **it doesn't work well, and the first version of this repo said it did.**
+The answer is nearly three days. For the same hour tomorrow it is off by 1.71 °C on average. Up to 69 hours ahead it clearly beats the best simple rule I tried. After that, the lead is too small to trust.
 
-**[See the results page](https://sagarkatakwar.github.io/london-weather-prediction/)**, where you can also try one of the models.
+**[Open the results page](https://sagarkatakwar.github.io/london-weather-prediction/)** to pick any day in 2023 or 2024 and compare the forecast with what happened.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-dark.svg">
-  <img src="docs/diagram-light.svg" width="100%" alt="Wind, humidity and pressure readings go into a Random Forest, which estimates the temperature.">
-</picture>
+![Average error by hours ahead for the model and three simple rules. The model is lowest, and the lines nearly meet after three days.](results/error-by-hours-ahead.png)
 
-## The mistake
+## Results
 
-The original notebook had `temp` in the input features while also predicting `temp`. The models copied the answer and scored an R² of about 1.0. `docs/reports/round3_models.pdf` is the original hackathon report and still describes those scores as high accuracy. Please ignore that part.
+Average error in °C on 2023 and 2024, which the model never saw:
 
-With `temp` removed from the inputs, on a random 20% test split:
+| Hours ahead | My model | Fading difference | Same as yesterday | Usual for the date |
+|---|---|---|---|---|
+| 3 | **0.65** | 0.89 | 2.02 | 2.48 |
+| 12 | **1.40** | 1.79 | 2.02 | 2.48 |
+| 24 | **1.71** | 1.87 | 2.02 | 2.47 |
+| 48 | **2.10** | 2.23 | 2.58 | 2.48 |
+| 72 | 2.29 | 2.33 | 2.82 | 2.47 |
+| 120 | 2.38 | 2.41 | 3.07 | 2.47 |
 
-| Model | Average error (°C) | R² |
-|---|---|---|
-| Always guess the average | 5.17 | -0.01 |
-| Decision Tree | 5.44 | -0.27 |
-| Linear Regression | 4.63 | 0.22 |
-| KNN (k=5) | 4.36 | 0.24 |
-| Random Forest | 3.83 | 0.40 |
+"Fading difference" takes how unusual the temperature is now and lets that shrink over time. It is the hardest rule to beat, so I judge the model against it. Bold means the 95% range of the lead stays above zero when I resample whole weeks.
 
-Even 0.40 is generous. A random split puts readings from the same day in both training and test. When I hold out whole blocks of the year instead, the Random Forest is off by 5.93 °C on average (R² **-0.21**). Always guessing the average, tested the same way, is off by 6.22 °C. So on weeks it hasn't seen, the model barely helps.
+Removing one group of inputs at a time shows what helps. For 24 hours ahead, losing the recent temperatures adds 0.33 °C to the error, pressure adds 0.11 and wind adds 0.07. Humidity and cloud only matter for the next few hours. The full table is in `results/ablation.csv`.
 
-![Scatter plot of actual against predicted temperature for the Random Forest. The points are spread widely around the perfect-prediction line.](results/rf_actual_vs_predicted.png)
+## How it works
 
-## Data
+1. `src/download_data.py` gets hourly temperature, humidity, pressure, wind and cloud for 2015 to 2024.
+2. `src/features.py` works out the usual temperature for each date and hour from the training years, then describes the current weather as a difference from that.
+3. `src/evaluate.py` trains one gradient boosting model for each forecast time on 2015 to 2022 and tests it on 2023 and 2024. I chose the settings on 2022 before running the test years.
 
-1,460 readings, one every 6 hours for all of 2021, scraped from [timeanddate.com](https://www.timeanddate.com/weather/uk/london/historic). The weather data belongs to them.
+## Where it fails
 
-| Column | Unit |
-|---|---|
-| `temp` | °C (°F in the raw file) |
-| `wind` | mph |
-| `baro` | inHg |
-| `hum` | % |
-| `hour` | start of the 6-hour block: 0, 6, 12 or 18 |
+It is worst from November to March. The five biggest misses were all days when the temperature jumped or dropped quickly. On 24 November 2024 it said 5.6 °C and the real value was 15.3 °C. The model only knows about one place, so it can't see a front coming.
 
-Three pressure readings are clearly wrong in the source (about 26.7 inHg on 12 August, 2 November and 3 December). I left them in.
+## The first version was wrong
 
-## Notebooks
+This started as a team project at the Envision data hackathon in January 2025. It scraped a year of readings and tried to estimate the temperature from wind, pressure and humidity.
 
-1. `01-scrape-weather.ipynb` downloads the pages. The output is already in `data/`, so you can skip it. It has not been re-run since January 2025.
-2. `02-clean-and-plot.ipynb` cleans the data and draws the plots.
-3. `03-predict-temperature.ipynb` trains and compares the models.
+The original notebook had `temp` in the inputs while also predicting `temp`. The models copied the answer and scored an R² of about 1.0. `docs/reports/round3_models.pdf` still describes those scores as high accuracy, so please ignore that part.
+
+With `temp` removed, the best model was a Random Forest with an average error of 3.83 °C on a random split. On whole blocks of the year it hadn't seen, it was off by 5.93 °C, and always guessing the average was off by 6.22 °C. The three notebooks and the [first results page](https://sagarkatakwar.github.io/london-weather-prediction/first-version.html) are still here.
+
+`tests/test_forecast.py` now changes all the future weather and checks that no input moves. I planted a leak to make sure the test fails when it should.
 
 ## Run it
 
@@ -55,15 +51,21 @@ Tested with Python 3.13.
 
 ```
 pip install -r requirements.txt
-jupyter lab
+python src/download_data.py
+python src/evaluate.py
+python -m unittest discover tests
 ```
 
-Open the notebooks from the `notebooks/` folder, because the file paths are relative to it.
+The download and the evaluation take about a minute and a half each. The full data file is not in the repo, but `data/london_hourly_sample.csv` shows the format.
 
-The results page is in `docs/`. `python src/export_page_data.py` rebuilds its numbers.
+## Limits
 
-## What I would do next
+- The data is ERA5, a reconstruction on a grid of about 25 km. It is not a thermometer in London.
+- ERA5 is published days late, so this is a test on past weather and not a live forecast.
+- I haven't compared it with a professional forecast. I expect it would lose.
 
-- Add the time of year as an input. The models can't currently tell January from July.
-- Use the previous readings as inputs, which would make it a real forecast.
-- Collect more than one year, and test on a year the model has never seen.
+## Data
+
+[Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on ERA5 from the Copernicus Climate Change Service. I renamed the columns and joined the years into one file.
+
+The 2021 readings used by the first version were scraped from [timeanddate.com](https://www.timeanddate.com/weather/uk/london/historic) and belong to them.

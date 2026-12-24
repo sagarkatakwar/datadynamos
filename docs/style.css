@@ -96,3 +96,23 @@ footer p:first-child { display: flex; flex-wrap: wrap; gap: 6px 24px; }
   .choice { flex-wrap: nowrap; }
   .choice span { padding: 9px 11px; font-size: 15px; height: 100%; }
 }
+
+/* Forecast page */
+:root { --second: #0f766e; }
+@media (prefers-color-scheme: dark) { :root { --second: #3fc1a5; } }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 12px; }
+.pick label { font-weight: 600; margin-right: 4px; }
+.pick input, .pick button { font: inherit; font-size: 16px; min-height: 42px; padding: 6px 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.pick button { cursor: pointer; }
+.pick button:hover { border-color: var(--accent); }
+.series.usual { stroke: var(--plain); stroke-dasharray: 2 5; }
+.series.fading { stroke: var(--second); }
+.pt.usual { fill: var(--plain); }
+.pt.fading { fill: var(--second); }
+.k.usual::before { background: repeating-linear-gradient(90deg, var(--plain) 0 3px, transparent 3px 6px); }
+.k.fading::before { background: var(--second); }
+.now { stroke: var(--line); stroke-dasharray: 4 4; }
+.scroll.plain { max-height: none; margin-bottom: 16px; }
+.strong { font-weight: 600; color: var(--accent); }
+#months { margin-bottom: 32px; }
+#months tbody th, #months td { padding: 4px 0; }
